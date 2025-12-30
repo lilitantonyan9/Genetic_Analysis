@@ -1,0 +1,34 @@
+################ SNP Imputation ##############
+#######via Michigan Imputation Servers########
+
+
+#1. Data Preparation
+
+## Download the data for imputation,  HRC, 1000G and CAAPA 
+
+wget http://www.well.ox.ac.uk/~wrayner/tools/HRC-1000G-check-bim-v4.2.7.zip
+wget ftp://ngs.sanger.ac.uk/production/hrc/HRC.r1-1/HRC.r1-1.GRCh37.wgs.mac5.sites.tab.gz 
+
+## Create plink frequency file
+plink --freq --bfile <input> --out <freq-file>
+
+
+## Execute perl script (this uses bcftools)
+perl HRC-1000G-check-bim.pl -b <bim file> -f <freq-file> -r HRC.r1-1.GRCh37.wgs.mac5.sites.tab -h
+
+
+## Execute script to get the separate chromosomes
+sh Run-plink.sh
+
+## Convert plink files to vcf files
+./plink --bfile mydata_impute-chr1 --recode vcf --out chr1
+
+## Convert vcf files to vcf.gz using bcftools (bcftools is binary software)
+./bcftools sort study_chr1.vcf -Oz -o study_chr1.vcf.gz
+
+#Alternatively VCFCooker can be used too
+
+#2. Run in Michigan Imputation Server
+
+#Go to website https://imputationserver.sph.umich.edu/#! 
+

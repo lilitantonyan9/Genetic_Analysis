@@ -1,0 +1,35 @@
+###### Polygenic Risk Score Analysis pipeline ######
+
+#1. Download reference base data for a specific phenotype from international consortium website
+
+
+#2. Prepare and merge target and base datasets: This is your data after gwas QC steps mydata8
+
+Rscript --no-save file_prep.R
+
+
+#3.Run LDPRED analysis, this is computationally demanding so use clusters to run it
+
+Rscript --no-save ldpred_withLD.R 
+
+
+#4. Standardize PRS scores
+
+Rscript --no-save prs_standardize.R
+
+
+#5. Run the regression model
+
+Rscript --no-save prs_reg_model.R
+
+
+#6. Plot the results if you have multiple phenotypes and multiple PRS tests
+
+Rscript --no-save prs_plot.R
+
+
+##### This is the end of PRS analysis#####
+
+
+
+

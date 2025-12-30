@@ -1,0 +1,73 @@
+#######Here we will run SNP-based and Gene based analysis using different methods.
+
+##1. GEMMA - Calculate heritability estimate using genome-wide efficient mixed model analysis
+#download and isntall gemma using Bioconda
+
+conda install gemma
+
+#run on mydata8 that was the output of the last QC step
+
+#create matrix
+./gemma -bfile mydata8  -gk 2 -a SNP_annot.txt -o output
+
+# count heritability estimate 
+./gemma -bfile mydata8 -k matrix.cXX.txt -lmm 1 -miss 1 -maf 0 -r2 1 -hwe 0 -o herit
+
+
+##2.Alternatively SNP heritability can be estimated using LDSC regression.This will be applied during next PRS step using bigsnpr package 
+
+
+#######################################################
+
+##3.FUMA   https://fuma.ctglab.nl## 
+
+#This combines snp-based, gene-based and gene-set analysis
+
+#To annotate and prioritize SNPs and genes from your GWAS summary statistics, go to "SNP2GENE" module. As a result you will get  which functional annotations of SNPs and prioritize candidate genes.
+
+# Use "GENE2FUNC" module to check expression patterns and shared molecular functions between genes
+
+
+#For gene-set analysis Fuma has a function to enable MAGMA 
+
+
+##4. MAGMA Analysis without FUMA
+
+#Install MAGMA   https://ctg.cncr.nl/software/magma
+
+#in bash
+
+cd ~/tools
+mkdir MAGMA
+cd MAGMA
+wget https://ctg.cncr.nl/software/MAGMA/prog/magma_v1.10.zip
+unzip magma_v1.10.zip
+
+#Add magma to your environment path.
+#Test if it is successfully installed.
+
+magma --version
+
+#The following reference files should be downloaded
+
+#1)gene location files https://ctg.cncr.nl/software/magma
+#2)LD reference panel https://ctg.cncr.nl/software/magma
+#3)Gene-set files https://www.gsea-msigdb.org/gsea/msigdb/
+
+
+#mydata8 plink files should be in this folder to run the analysis
+#create and format the input files
+awk '{print $1":"$2" "$3}' snps_uscs.txt >snps_ucsc_merged.txt
+awk '{ gsub(/chr/,"", $1); print } ' common_snps.txt>snps_common1.txt
+awk '{print $1":"$2" "$3}' snps_common1.txt.txt >snps_common2.txt
+awk '{print $1":"$2" "$3}' snps_common1.txt >snps_common2.txt
+./plink -bfile mydata8 --update-name snps_common2.txt -make-bed --out update1
+
+
+#annotate
+./magma --annotate --snp-loc update1.bim --gene-loc g1000_eur.bim --out annotation
+./magma --bfile text_rsIDs --gene-annot annotation.genes.annot --out magma_results
+
+
+#
+

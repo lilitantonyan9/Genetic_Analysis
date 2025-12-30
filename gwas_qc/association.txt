@@ -1,0 +1,76 @@
+################## Association analyses ####################
+
+##1. Run association analysis. For the association analyses we use the files generated in the previous steps named: mydata8 (with .bed, .bim, and .fam. extensions) and covar_mds.txt
+
+
+# For continuous traits such as psychiatric cores linear model will be used 
+#note if the trait is binary --logistic should be used
+
+# you can use 4-6 principal components as covariates in this. Update columns of covar_mds accordingly.
+# the columns for age and biological sex is added to covar_mds.txt file
+
+plink --bfile mydata8 --covar covar_mds.txt --linear --hide-covar --out linear_results
+# Note, we use the option --hide-covar to only show the additive results of the SNPs in the output file.
+
+# Remove NA values, those might give problems generating plots in later steps.
+awk '!/'NA'/' linear_results.assoc.linear > linear_results.assoc_2.linear
+
+# The results obtained from these GWAS analyses will be visualized in the last step. This will also show if the data set contains any genome-wide significant SNPs.
+
+
+
+#################################################################
+
+##2. Multiple testing corrction
+# There are various way to deal with multiple testing.
+
+
+#1) Use Bonferroni Correction p-value threshold of 5.0E-8
+
+
+#2) adjust
+plink --bfile mydata8 -assoc --adjust --out adjusted_assoc_results
+# This file will give a Bonferroni corrected p-value, along with FDR and others.
+
+
+#3) Permutation
+# This is a computational intensive step.
+# The EMP2 collumn provides the for multiple testing corrected p-value.
+
+
+# Perform 1000 or more permutations.
+plink --bfile mydata8--assoc --mperm 1000 --out 1K_perm_result
+
+# Order your data, from lowest to highest p-value.
+sort -gk 4 1K_perm_result.assoc.mperm > sorted.txt
+# Check ordered permutation results
+head sorted_subset.txt
+
+#####################################################################
+
+#4. Generate Manhattan and QQ plots.
+
+#Run scripts
+# The following Rscripts require the R package qqman, the scripts provided will automatically download this R package and install it in /home/{user}/ . 
+Rscript --no-save Manhattan_plot.R
+Rscript --no-save QQ_plot.R
+
+# Please read below when you encountered an error:
+# Note, the mirror used to download the package qqman can no longer by active, which will result in an error (so below for specific error).
+# If you encounter this error, please contact me at a.t.marees@amc.uva.nl.
+# This error can simply be resolved by changing the addresses in the scripts: Manhattan_plot.R and QQ_plot.R.
+# Simply change the address (http://cran...) in line below, in both Rscripts (Manhattan_plot.R and QQ_plot.R) with (for example) https://cran.univ-paris1.fr/ .
+# install.packages("qqman",repos="http://cran.cnr.berkeley.edu/",lib="~" ) # location of installation can be changed but has to correspond with the library location
+
+# Example error:
+# "Error in library("qqman", lib.loc = "-") :
+#	there is no package called 'qqman'
+#Execution halted"
+
+#######################################################
+
+## CONGRATULATIONS you have succesfully conducted a GWAS analyses!!
+
+# If you are also interested in learning how to conduct a polygenic risk score (PRS) analysis please see our fourth tutorial.
+# The tutorial explaining PRS is independent from the previous tutorials.
+ 

@@ -1,0 +1,17 @@
+###Mendelian Randomization will be run through R script###
+
+
+#1. Run MR analysis
+#Update the script accordingly to match your column names and choose the method: MR-Egger, MR IVW, or run everything
+
+Rscript --no-save MR_analysis.R
+
+
+#2. Run MR validation tests 
+
+Rscript --no-save MR_PRESSO.R
+
+
+####################This is the end of MR Analysis#############
+
+
