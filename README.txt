@@ -1,5 +1,5 @@
 Genetic Analysis Pipeline
-Modular pipelines for GWAS, post-GWAS, polygenic risk scoring, and mendelian randomization, with emphasis on QC, PRS, and reproducibility.
+Modular pipelines for QC, Imputation, GWAS, post-GWAS, gene-based, gene-set analysis, polygenic risk scoring, and mendelian randomization, with emphasis on QC, PRS, and reproducibility.
 
 It includes using shell and R scripts.
 
